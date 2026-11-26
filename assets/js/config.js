@@ -10,7 +10,7 @@ window.ZIRC_CONFIG = {
   // ---------------------------------------------------------------
   analytics: {
     ga4Id: "G-888X7K5YJY",        // GA4 "zirconiumlabsBR" — propriedade 514834881, stream www.zirconiumlabs.com.br
-    metaPixelId: "XXXXXXXXXXXXXXX" // Meta Pixel — ex.: "123456789012345"
+    metaPixelId: "1771766410571499" // Meta Pixel — ex.: "123456789012345"
   },
 
   // ---------------------------------------------------------------
