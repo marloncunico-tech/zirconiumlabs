@@ -60,18 +60,16 @@ window.ZIRC_CONFIG = {
     // Maior peça final (após retração da sinterização), em mm — x, y, z.
     pecaMaxima: [360, 360, 320],
     materiais: [
-      { id: "m300",     nome: "Aço ferramenta M300",                 familia: "Aços",               sku: "FM300175500G", precoRolo: 2565.31, densidade: 3.575, prazoDias: 14, cor: [0.50, 0.53, 0.57] },
-      { id: "174",      nome: "Aço inox 17-4",                       familia: "Aços",               sku: "F174175500G",  precoRolo: 2808.27, densidade: 3.70,  prazoDias: 12, cor: [0.60, 0.63, 0.66] },
-      { id: "316l",     nome: "Aço inox 316L",                       familia: "Aços",               sku: "FSS175500G",   precoRolo: 2836.86, densidade: 3.50,  prazoDias: 12, cor: [0.66, 0.69, 0.72] },
       { id: "bronze",   nome: "Bronze",                              familia: "Cobre e ligas",      sku: "FBR175500G",   precoRolo: 2393.80, densidade: 4.30,  prazoDias: 10, cor: [0.72, 0.53, 0.30] },
       { id: "cobre",    nome: "Cobre",                               familia: "Cobre e ligas",      sku: "FCU175500G",   precoRolo: 1864.99, densidade: 4.65,  prazoDias: 10, cor: [0.80, 0.45, 0.28] },
-      { id: "inconel",  nome: "Inconel 718",                         familia: "Superligas",         sku: "F718175500G",  precoRolo: 4037.40, densidade: 3.90,  prazoDias: 15, cor: [0.55, 0.57, 0.58] },
-      { id: "aluminio", nome: "Alumínio 6061",                       familia: "Metais leves",       sku: "FAL175500G",   precoRolo: 3265.62, densidade: 1.35,  prazoDias: 12, cor: [0.78, 0.80, 0.83] },
-      // Pyrex: ainda não cadastrado na loja; preço calculado pela mesma regra (US$ 153,99 → R$ 2.022,20)
-      { id: "pyrex",    nome: "Pyrex (borossilicato)",               familia: "Vidros e cerâmicas", sku: "FPB175500G",   precoRolo: 2022.20, densidade: 1.50,  prazoDias: 12, cor: [0.80, 0.88, 0.90] },
       { id: "porcelana",nome: "Porcelana",                           familia: "Vidros e cerâmicas", sku: "FPO175500G",   precoRolo: 2007.91, densidade: 1.45,  prazoDias: 12, cor: [0.93, 0.92, 0.89] },
       // Na loja: "FilaSinter Cerâmico Silicato de Zircônio (Zircopax®)"
-      { id: "zirconia", nome: "Zircônia (dissilicato de zircônia)",  familia: "Vidros e cerâmicas", sku: "FZS175500G",   precoRolo: 3694.39, densidade: 2.145, prazoDias: 14, cor: [0.95, 0.95, 0.92] }
+      { id: "zirconia", nome: "Zircônia (dissilicato de zircônia)",  familia: "Vidros e cerâmicas", sku: "FZS175500G",   precoRolo: 3694.39, densidade: 2.145, prazoDias: 14, cor: [0.95, 0.95, 0.92] },
+      // Aço e Inconel: só pré-venda, entrega a partir de jan/2027 (decisão do plano). Alumínio e Pyrex fora da oferta (sob consulta).
+      { id: "m300",     nome: "Aço ferramenta M300",                 familia: "Pré-venda (entrega a partir de jan/2027)", preVenda: true, sku: "FM300175500G", precoRolo: 2565.31, densidade: 3.575, prazoDias: 14, cor: [0.50, 0.53, 0.57] },
+      { id: "174",      nome: "Aço inox 17-4",                       familia: "Pré-venda (entrega a partir de jan/2027)", preVenda: true, sku: "F174175500G",  precoRolo: 2808.27, densidade: 3.70,  prazoDias: 12, cor: [0.60, 0.63, 0.66] },
+      { id: "316l",     nome: "Aço inox 316L",                       familia: "Pré-venda (entrega a partir de jan/2027)", preVenda: true, sku: "FSS175500G",   precoRolo: 2836.86, densidade: 3.50,  prazoDias: 12, cor: [0.66, 0.69, 0.72] },
+      { id: "inconel",  nome: "Inconel 718",                         familia: "Pré-venda (entrega a partir de jan/2027)", preVenda: true, sku: "F718175500G",  precoRolo: 4037.40, densidade: 3.90,  prazoDias: 15, cor: [0.55, 0.57, 0.58] }
     ],
     // Acabamento: valor fixo por peça + valor por cm² de superfície (R$).
     acabamentos: [

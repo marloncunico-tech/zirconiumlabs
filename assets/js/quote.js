@@ -113,7 +113,7 @@
     $("#q-summary").innerHTML = rows.map(function (r) { return "<tr><th scope='row'>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
     $("#q-total").textContent = c.cabe ? brl.format(c.total) : "Sob consulta";
     if (!c.cabe) $("#q-summary").innerHTML += "<tr><th scope='row'>Peça maior que o forno</th><td>Enviaremos proposta em partes</td></tr>";
-    $("#q-prazo").textContent = c.prazo + " dias úteis após a aprovação";
+    $("#q-prazo").textContent = c.mat.preVenda ? "Pré-venda: entrega a partir de janeiro de 2027" : c.prazo + " dias úteis após a aprovação";
   }
 
   // ---------- pedido ----------
@@ -131,7 +131,7 @@
       "Volume: " + num(m.volumeCm3, 2) + " cm³ | Área: " + num(m.areaCm2, 1) + " cm²",
       "Material: " + c.mat.nome + " | Preenchimento: " + Math.round(c.infill * 100) + "%",
       "Acabamento: " + c.acab.nome + " | Quantidade: " + c.qtd,
-      "Faixa: " + c.faixa.id + " | Prazo estimado: " + c.prazo + " dias úteis",
+      "Faixa: " + c.faixa.id + " | Prazo estimado: " + (c.mat.preVenda ? "pré-venda, entrega a partir de jan/2027" : c.prazo + " dias úteis"),
       "Total estimado: " + (c.cabe ? brl.format(c.total) : "sob consulta (peça maior que o forno)"),
       "",
       "Nome: " + f.nome + (f.empresa ? " (" + f.empresa + ")" : ""),
