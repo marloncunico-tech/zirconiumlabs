@@ -17,7 +17,7 @@ window.ZIRC_CONFIG = {
   // Contatos e links
   // ---------------------------------------------------------------
   contato: {
-    whatsapp: "447470373909",                 // só dígitos, com DDI
+    whatsapp: "5541996704747",                 // só dígitos, com DDI
     email: "contato@zirconiumlabs.com",
     instagram: "https://www.instagram.com/zirconiumtech/",
     linkedin: "https://www.linkedin.com/company/zirconium-medical-devices/",
