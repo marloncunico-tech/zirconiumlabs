@@ -6,7 +6,8 @@
   var $ = function (s) { return document.querySelector(s); };
 
   var state = { pos: null, nome: "", file: null, m: null, unit: "mm", calc: null };
-  var LIMITE_ANEXO = 9.5 * 1024 * 1024; // FormSubmit aceita até 10 MB por envio
+  var LIMITE_ANEXO = 9.5 * 1024 * 1024; // FormSubmit aceita até 10 MB por envio (arquivo + campos)
+  var COMPACTAR_ACIMA = 4 * 1024 * 1024; // compacta antes, para o envio inteiro não passar do limite
   var viewer = null;
 
   // ---------- montagem dos controles a partir do config ----------
@@ -111,9 +112,27 @@
     if (c.desc) rows.push(["Desconto por quantidade", "− " + Math.round(c.desc * 100) + "% (" + brl.format(c.bruto - c.comDesc) + ")"]);
     if (c.ajusteMinimo > 0.005) rows.push(["Ajuste ao pedido mínimo da faixa " + c.faixa.id, "+ " + brl.format(c.ajusteMinimo)]);
     $("#q-summary").innerHTML = rows.map(function (r) { return "<tr><th scope='row'>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
+    if (c.mat.orcamentoManual) {
+      $("#q-summary").innerHTML = "<tr><th scope='row'>Material</th><td>" + c.mat.nome + "</td></tr>" +
+        "<tr><th scope='row'>Quantidade</th><td>" + c.qtd + (c.qtd > 1 ? " peças" : " peça") + "</td></tr>" +
+        "<tr><th scope='row'>Faixa " + c.faixa.id + "</th><td>a partir de " + brl.format(c.faixa.minimo) + "</td></tr>" +
+        "<tr><th scope='row'>Preço da prata</th><td>Confirmamos por e-mail ou WhatsApp em até 1 dia útil, depois de conferir o arquivo</td></tr>";
+      $("#q-total").textContent = "Sob consulta";
+      $("#q-prazo").textContent = "Prazo confirmado junto com o orçamento";
+      return;
+    }
     $("#q-total").textContent = c.cabe ? brl.format(c.total) : "Sob consulta";
     if (!c.cabe) $("#q-summary").innerHTML += "<tr><th scope='row'>Peça maior que o forno</th><td>Enviaremos proposta em partes</td></tr>";
     $("#q-prazo").textContent = c.mat.preVenda ? "Pré-venda: entrega a partir de janeiro de 2027" : c.prazo + " dias úteis após a aprovação";
+  }
+
+  function totalTexto(c) {
+    if (c.mat.orcamentoManual) return "sob consulta (prata: preço confirmado pela equipe)";
+    return c.cabe ? brl.format(c.total) : "sob consulta (peça maior que o forno)";
+  }
+  function prazoTexto(c) {
+    if (c.mat.orcamentoManual) return "confirmado junto com o orçamento";
+    return c.mat.preVenda ? "pré-venda, entrega a partir de jan/2027" : c.prazo + " dias úteis";
   }
 
   // ---------- pedido ----------
@@ -131,8 +150,8 @@
       "Volume: " + num(m.volumeCm3, 2) + " cm³ | Área: " + num(m.areaCm2, 1) + " cm²",
       "Material: " + c.mat.nome + " | Preenchimento: " + Math.round(c.infill * 100) + "%",
       "Acabamento: " + c.acab.nome + " | Quantidade: " + c.qtd,
-      "Faixa: " + c.faixa.id + " | Prazo estimado: " + (c.mat.preVenda ? "pré-venda, entrega a partir de jan/2027" : c.prazo + " dias úteis"),
-      "Total estimado: " + (c.cabe ? brl.format(c.total) : "sob consulta (peça maior que o forno)"),
+      "Faixa: " + c.faixa.id + " | Prazo estimado: " + prazoTexto(c),
+      "Total estimado: " + totalTexto(c),
       "",
       "Nome: " + f.nome + (f.empresa ? " (" + f.empresa + ")" : ""),
       "E-mail: " + f.email + (f.telefone ? " | Tel.: " + f.telefone : ""),
@@ -162,14 +181,14 @@
 
     // O e-mail com o anexo sai PRIMEIRO; o WhatsApp abre depois, na página de confirmação
     var waTexto = texto + "\n\nO arquivo STL (" + state.nome + ") foi enviado junto com o pedido para o e-mail " + P.email + ".";
-    try { sessionStorage.setItem("zirc_pedido", JSON.stringify({ id: id, wa: waTexto, total: c.cabe ? brl.format(c.total) : "sob consulta" })); } catch (x) {}
-    if (window.zircTrack) zircTrack("envio_orcamento", { value: Math.round(c.total), currency: "BRL", material: c.mat.id, faixa: c.faixa.id, transport_type: "beacon" });
+    try { sessionStorage.setItem("zirc_pedido", JSON.stringify({ id: id, wa: waTexto, total: (c.cabe && !c.mat.orcamentoManual) ? brl.format(c.total) : "sob consulta" })); } catch (x) {}
+    if (window.zircTrack) zircTrack("envio_orcamento", { value: Math.round(c.mat.orcamentoManual ? c.faixa.minimo : c.total), currency: "BRL", material: c.mat.id, faixa: c.faixa.id, transport_type: "beacon" });
 
     // E-mail com o STL anexado (FormSubmit, POST multipart)
     btn.disabled = true; btn.textContent = "Enviando pedido e arquivo…";
     st.className = "status"; st.textContent = "";
     var arquivo = state.file, avisoArquivo = "";
-    if (arquivo && arquivo.size > LIMITE_ANEXO && window.CompressionStream) {
+    if (arquivo && arquivo.size > COMPACTAR_ACIMA && window.CompressionStream) {
       try { arquivo = await gzip(arquivo); } catch (x) {}
     }
     if (arquivo && arquivo.size > LIMITE_ANEXO) {
@@ -180,7 +199,7 @@
     out.method = "POST"; out.enctype = "multipart/form-data"; out.hidden = true;
     out.action = "https://formsubmit.co/" + P.email;
     var volta = new URL("obrigado.html?pedido=" + encodeURIComponent(id) + "&wa=1", location.href).href;
-    campo(out, "_subject", "Pedido " + id + " — " + c.faixa.id + " — " + c.mat.nome + " — " + (c.cabe ? brl.format(c.total) : "sob consulta"));
+    campo(out, "_subject", "Pedido " + id + " — " + c.faixa.id + " — " + c.mat.nome + " — " + ((c.cabe && !c.mat.orcamentoManual) ? brl.format(c.total) : "sob consulta"));
     campo(out, "_template", "table");
     campo(out, "_captcha", "false");
     campo(out, "_next", volta);
@@ -190,7 +209,7 @@
     campo(out, "telefone", f.telefone || ""); campo(out, "empresa", f.empresa || "");
     campo(out, "perfil", f.perfil); campo(out, "observacoes", f.obs || "");
     campo(out, "resumo", texto.replace(/\*/g, ""));
-    campo(out, "total_estimado", c.cabe ? brl.format(c.total) : "sob consulta");
+    campo(out, "total_estimado", totalTexto(c));
     campo(out, "interno_material", c.mat.nome + " | SKU " + c.mat.sku + " | rolo 0,5 kg " + brl.format(c.mat.precoRolo));
     campo(out, "interno_custos", "material " + brl.format(c.custoMat) + " | acabamento " + brl.format(c.custoAcab) + " | margem " + Math.round(Q.margem * 100) + "% | massa " + num(c.massa, 1) + " g");
     campo(out, "interno_origem", JSON.stringify(window.zircUtm ? zircUtm() : {}));

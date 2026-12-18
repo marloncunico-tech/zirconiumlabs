@@ -28,7 +28,7 @@ window.ZIRC_CONFIG = {
   // Pedidos de orçamento: e-mail com o STL anexado via FormSubmit (https://formsubmit.co).
   // Sem cadastro. No 1º envio o FormSubmit manda um e-mail de ATIVAÇÃO para este endereço:
   // clique em "Activate Form" e depois faça um pedido de teste. Limite: 10 MB por envio
-  // (arquivos maiores são compactados em .gz; acima disso o e-mail avisa que falta o arquivo).
+  // (arquivos acima de 4 MB são compactados em .gz; acima de 9,5 MB depois disso o e-mail avisa que falta o arquivo).
   pedidos: {
     email: "contato@zirconiumlabs.com"
   },
@@ -57,14 +57,16 @@ window.ZIRC_CONFIG = {
       { id: "M", ateMm: 150,      minimo: 690 },
       { id: "G", ateMm: Infinity, minimo: 1490 }
     ],
-    // Maior peça final (após retração da sinterização), em mm — x, y, z.
-    pecaMaxima: [360, 360, 320],
+    // Maior peça final (após retração da sinterização), em mm — x, y, z. Limite oficial: 250 × 250 × 250 mm.
+    pecaMaxima: [250, 250, 250],
     materiais: [
       { id: "bronze",   nome: "Bronze",                              familia: "Cobre e ligas",      sku: "FBR175500G",   precoRolo: 2393.80, densidade: 4.30,  prazoDias: 10, cor: [0.72, 0.53, 0.30] },
       { id: "cobre",    nome: "Cobre",                               familia: "Cobre e ligas",      sku: "FCU175500G",   precoRolo: 1864.99, densidade: 4.65,  prazoDias: 10, cor: [0.80, 0.45, 0.28] },
       { id: "porcelana",nome: "Porcelana",                           familia: "Vidros e cerâmicas", sku: "FPO175500G",   precoRolo: 2007.91, densidade: 1.45,  prazoDias: 12, cor: [0.93, 0.92, 0.89] },
       // Na loja: "FilaSinter Cerâmico Silicato de Zircônio (Zircopax®)"
       { id: "zirconia", nome: "Zircônia (dissilicato de zircônia)",  familia: "Vidros e cerâmicas", sku: "FZS175500G",   precoRolo: 3694.39, densidade: 2.145, prazoDias: 14, cor: [0.95, 0.95, 0.92] },
+      // Prata: microfusão (SFT). Sem preço automático: o pedido segue com o STL e a equipe confirma preço e prazo.
+      { id: "prata",    nome: "Prata 950 (microfusão SFT)",          familia: "Joalheria (preço confirmado pela equipe)", orcamentoManual: true, sku: "SFT-PRATA", precoRolo: 0, densidade: 1, prazoDias: 0, cor: [0.86, 0.87, 0.89] },
       // Aço e Inconel: só pré-venda, entrega a partir de jan/2027 (decisão do plano). Alumínio e Pyrex fora da oferta (sob consulta).
       { id: "m300",     nome: "Aço ferramenta M300",                 familia: "Pré-venda (entrega a partir de jan/2027)", preVenda: true, sku: "FM300175500G", precoRolo: 2565.31, densidade: 3.575, prazoDias: 14, cor: [0.50, 0.53, 0.57] },
       { id: "174",      nome: "Aço inox 17-4",                       familia: "Pré-venda (entrega a partir de jan/2027)", preVenda: true, sku: "F174175500G",  precoRolo: 2808.27, densidade: 3.70,  prazoDias: 12, cor: [0.60, 0.63, 0.66] },
